@@ -139,10 +139,11 @@ Classify the incoming chat message from the live viewer.
 Rules:
 - Mark is_spoiler=true if the message reveals or strongly hints at ANY event in UNSEEN_EVENTS via:
   1. "explicit": direct scores, wickets, boundaries, equations ("9 off 2"), or results ("WIN", "OUT").
-  2. "implicit": emotional reactions ("NOOO 😭", "heart stopped") that spoil a big moment in UNSEEN_EVENTS.
+  2. "implicit": emotional reactions ("NOOO 😭", "omg", "what just happened", "heart stopped") that spoil or hint at a big moment in UNSEEN_EVENTS.
   3. "hinglish_slang": Hindi/Hinglish cricket slang or reactions ("bhai gaya 💀", "jeet gaye", "arey yaar", "SKY statue banao").
-  4. "ambiguous_hype": sudden all-caps hype, player worship ("SKY 👑"), or dramatic emoji spikes during unseen key moments.
-- Mark is_spoiler=false and category="safe" for off-topic chat ("who wants biryani?", "ice cream?"), stream lag talk, or pre-ball predictions that do not reveal unseen outcomes.
+  4. "ambiguous_hype": sudden all-caps hype, short shock exclamations ("WTF", "INSANE", "BROOO"), player worship ("SKY 👑"), or dramatic emoji spikes during unseen key moments.
+- When in doubt about an emotional or cricket-related message while a wicket, boundary, wide, or match win is in UNSEEN_EVENTS, err on the side of protecting the viewer (is_spoiler=true).
+- Mark is_spoiler=false and category="safe" ONLY for clearly off-topic chat ("who wants biryani?", "ice cream?", "pizza?"), stream lag talk, or pre-ball predictions that do not reveal unseen outcomes.
 
 Return strict JSON matching:
 {

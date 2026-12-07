@@ -18,8 +18,9 @@ export default function SpoilerShieldCard({ message, viewerBallIndex }) {
   const ballsRemaining = Math.max(0, message.senderBallIndex - viewerBallIndex);
 
   if (isHeldSpoiler) {
-    const categoryLabel =
-      CATEGORY_LABELS[message.category] || 'Spoiler Shield';
+    const categoryLabel = message.isPendingClassification
+      ? 'Scanning...'
+      : CATEGORY_LABELS[message.category] || 'Spoiler Shield';
 
     return (
       <div className="rounded-xl border border-amber-500/45 bg-amber-950/20 p-3 shadow-sm transition-all">

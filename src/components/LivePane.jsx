@@ -115,9 +115,8 @@ export default function LivePane({
             <button
               key={btn.label}
               type="button"
-              disabled={isClassifying}
               onClick={() => onSendMessage(btn.text)}
-              className="rounded-full border border-slate-700/80 bg-[#0B0F19] px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:border-emerald-500/50 hover:text-emerald-300 disabled:opacity-50"
+              className="rounded-full border border-slate-700/80 bg-[#0B0F19] px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:border-emerald-500/50 hover:text-emerald-300"
             >
               {btn.label}
             </button>
@@ -134,7 +133,7 @@ export default function LivePane({
           />
           <button
             type="submit"
-            disabled={!draft.trim() || isClassifying}
+            disabled={!draft.trim()}
             className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Send className="h-4 w-4" />

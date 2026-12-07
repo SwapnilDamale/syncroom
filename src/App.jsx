@@ -104,6 +104,7 @@ export default function App() {
   const handleSendCustomMessage = async (text) => {
     const senderBallIndex = liveBallIndex;
     const currentEvent = MATCH_EVENTS[senderBallIndex];
+    const isViewerBehind = senderBallIndex > viewerBallIndex;
     const unseenEvents = MATCH_EVENTS.slice(
       viewerBallIndex + 1,
       senderBallIndex + 1
@@ -115,7 +116,30 @@ export default function App() {
       commentary: ev.commentary,
     }));
 
+    const msgId = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+    // Optimistic insert: Friend A sees it immediately; delayed viewer holds it fail-closed while AI checks
+    const optimisticMessage = {
+      id: msgId,
+      sender: 'Friend A',
+      text,
+      senderBallIndex,
+      ballLabel: currentEvent.ball,
+      is_spoiler: isViewerBehind,
+      isPendingClassification: isViewerBehind,
+      category: isViewerBehind ? 'ambiguous_hype' : 'safe',
+      confidence: 1,
+      reason: 'Checking message...',
+      masked_preview: isViewerBehind
+        ? `Checking message before Over ${currentEvent.ball}...`
+        : '',
+      unlock_ball: currentEvent.ball,
+      source: 'pending',
+    };
+
+    setCustomMessages((prev) => [...prev, optimisticMessage]);
     setIsClassifying(true);
+
     const result = await classifyMessage({
       message: text,
       senderBallIndex,
@@ -123,24 +147,26 @@ export default function App() {
       unseenEvents,
       unlockBall: currentEvent.ball,
     });
+
     setIsClassifying(false);
 
-    const msgId = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-
-    const newMessage = {
-      id: msgId,
-      sender: 'Friend A',
-      text,
-      senderBallIndex,
-      ballLabel: currentEvent.ball,
-      is_spoiler: result.is_spoiler,
-      category: result.category,
-      confidence: result.confidence,
-      reason: result.reason,
-      masked_preview: result.masked_preview,
-      unlock_ball: result.unlock_ball,
-      source: result.source,
-    };
+    setCustomMessages((prev) =>
+      prev.map((m) =>
+        m.id === msgId
+          ? {
+              ...m,
+              is_spoiler: result.is_spoiler,
+              isPendingClassification: false,
+              category: result.category,
+              confidence: result.confidence,
+              reason: result.reason,
+              masked_preview: result.masked_preview,
+              unlock_ball: result.unlock_ball,
+              source: result.source,
+            }
+          : m
+      )
+    );
 
     const newLog = {
       id: `log-${msgId}`,
@@ -154,7 +180,6 @@ export default function App() {
       source: result.source,
     };
 
-    setCustomMessages((prev) => [...prev, newMessage]);
     setCustomLogs((prev) => [...prev, newLog]);
   };
 
